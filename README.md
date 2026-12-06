@@ -6,6 +6,7 @@
 
 - 基于 7-Zip 26.06 原生内核（`runtime\7z.exe` / `7z.dll`），兼容 7z、zip、rar、tar、gz 等常见压缩格式
 - WPF 现代化界面，支持浅色 / 深色主题与亚克力（Acrylic）材质
+- 原生窗口过渡：最小化 / 最大化 / 还原通过 `WM_SYSCOMMAND` 交给系统处理，跟随「Windows 动画效果」设置播放 DWM 动画，窗口几何与布局保持不变
 - 快速解压窗口（Quick Extract）与后台任务队列、进度回调
 - 断点续传：解压中断后自动保存进度，下次继续时断点续写；校验不通过的文件自动重解
 - 智能分段解压：目标盘空间不足时按可用空间分批执行，清理磁盘后可从上一批断点继续
@@ -48,6 +49,7 @@ dotnet publish NovaZip.csproj -c Release -r win-x64 --self-contained true -p:Pub
 | `runtime\` | 随程序分发的 7-Zip 内核与许可文本 |
 | `Themes\` | 浅色 / 深色配色与主题资源字典 |
 | `MainWindow.xaml(.cs)` | 主窗口 |
+| `NativeWindowCommands.cs` | 通过系统命令触发最小化 / 最大化 / 还原，接入 Windows 原生窗口动画 |
 | `QuickExtractWindow.xaml(.cs)` | 快速解压窗口 |
 | `ExtractCoordinator.cs` | 解压协调器：分段、断点续传与暂停继续调度 |
 | `ResumeTest.cs` | 断点续传与恢复流程自检 |

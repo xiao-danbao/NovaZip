@@ -363,13 +363,21 @@ namespace NovaZip
             }
         }
 
-        private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+        private void Minimize_Click(object sender, RoutedEventArgs e) => NativeWindowCommands.Minimize(this);
 
         private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
 
         private void ToggleMaximize()
         {
-            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            // 走系统命令而不是直接改 WindowState，让 DWM 播放 Windows 原生的最大化 / 还原动画
+            if (WindowState == WindowState.Maximized)
+            {
+                NativeWindowCommands.Restore(this);
+            }
+            else
+            {
+                NativeWindowCommands.Maximize(this);
+            }
         }
 
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
