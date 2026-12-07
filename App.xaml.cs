@@ -78,6 +78,45 @@ namespace NovaZip
 
             ThemeManager.Initialize();
 
+            // 卸载入口：安装器写下的 UninstallString 指向本程序，这里负责清理快捷方式、登记项与安装目录
+            if (e.Args.Any(a => string.Equals(a, "--uninstall", StringComparison.OrdinalIgnoreCase)))
+            {
+                var silent = e.Args.Any(a => string.Equals(a, "--silent", StringComparison.OrdinalIgnoreCase));
+                if (!InstallMetadata.IsRegistered)
+                {
+                    if (!silent)
+                        MessageBox.Show("当前是便携版（没有安装登记），直接删除程序文件即可。",
+                            "NovaZip 卸载", MessageBoxButton.OK, MessageBoxImage.Information);
+                    Shutdown(0);
+                    return;
+                }
+
+                if (!silent && MessageBox.Show(
+                        $"确定要卸载 NovaZip 吗？\n\n安装位置：{InstallMetadata.InstallDir}\n\n程序目录会被删除，个人设置保留。",
+                        "NovaZip 卸载", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                {
+                    Shutdown(0);
+                    return;
+                }
+
+                foreach (var process in Process.GetProcessesByName("NovaZip"))
+                {
+                    if (process.Id == Environment.ProcessId) continue;
+                    try { process.CloseMainWindow(); } catch { }
+                }
+
+                Thread.Sleep(400);
+                var ok = InstallMetadata.Uninstall(silent);
+                if (!ok && !silent)
+                    MessageBox.Show("卸载未能完成，请手动删除安装目录。", "NovaZip 卸载",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                Shutdown(ok ? 0 : 1);
+                return;
+            }
+
+            // 更新只替换 exe：把本机登记的版本、卸载项与快捷方式对齐到当前版本
+            InstallMetadata.SyncInBackground();
+
             // 单实例：主界面只允许一个进程，重复启动时激活已有窗口
             if (IsPrimaryLaunch(e.Args))
             {
@@ -187,6 +226,13 @@ namespace NovaZip
             }
 
             window.Show();
+
+            // 直接打开设置页（含更新版本列表），方便从命令行/快捷方式直达
+            if (e.Args.Any(a => string.Equals(a, "--settings", StringComparison.OrdinalIgnoreCase)))
+            {
+                window.Dispatcher.BeginInvoke(new Action(window.OpenSettingsFromCommandLine),
+                    System.Windows.Threading.DispatcherPriority.Background);
+            }
         }
 
         private static int OptionIndex(string[] args, string name) =>

@@ -1,0 +1,281 @@
+<Window x:Class="NovaZipSetup.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="NovaZip 安装程序" Width="680" Height="466"
+        WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource SetupFont}" Foreground="#FFEDF2FB"
+        Background="#FF080C14" UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="StrokeBrush" Color="#FF22304A" />
+        <SolidColorBrush x:Key="DimTextBrush" Color="#FF9DB0CC" />
+        <SolidColorBrush x:Key="FaintTextBrush" Color="#FF7C8DA8" />
+
+        <Style x:Key="SetupTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#FFEDF2FB" />
+            <Setter Property="CaretBrush" Value="#FF38BDF8" />
+            <Setter Property="Background" Value="#FF0E1727" />
+            <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bg" CornerRadius="9" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="#6638BDF8" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GhostButton" TargetType="Button">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#FFDCE7F7" />
+            <Setter Property="Background" Value="#141F3349" />
+            <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="9" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#FF16233A" />
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="#FF3A4F72" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.75" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="26,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#FF06121F" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="9">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#FF38BDF8" Offset="0" />
+                                    <GradientStop Color="#FF8B5CF6" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.92" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.78" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SetupCheckBox" TargetType="CheckBox">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="#FFD6E2F3" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal">
+                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="5"
+                                    Background="#FF0E1727" BorderBrush="#FF2C3D59" BorderThickness="1"
+                                    VerticalAlignment="Center">
+                                <Path x:Name="Check" Data="M 3.5 7 L 6.5 10 L 11.5 4.5" Stroke="#FF06121F"
+                                      StrokeThickness="1.8" Visibility="Collapsed"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ContentPresenter Margin="9,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#FF38BDF8" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#FF38BDF8" />
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#FF4C6588" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CloseButton" TargetType="Button">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Foreground" Value="#FF8FA2BF" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="8" Background="{TemplateBinding Background}">
+                            <TextBlock Text="✕" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#22FFFFFF" />
+                                <Setter Property="Foreground" Value="#FFEDF2FB" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="Root" MouseLeftButtonDown="Root_MouseLeftButtonDown">
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF0B1220" Offset="0" />
+                <GradientStop Color="#FF070B13" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Ellipse Width="360" Height="360" HorizontalAlignment="Left" VerticalAlignment="Top"
+                 Margin="-160,-200,0,0" IsHitTestVisible="False" Fill="#3338BDF8">
+            <Ellipse.Effect>
+                <BlurEffect Radius="100" />
+            </Ellipse.Effect>
+        </Ellipse>
+
+        <Grid Margin="32,26,32,26">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="48" Height="48" CornerRadius="13" Background="#FF111C2E"
+                            BorderBrush="#FF24344F" BorderThickness="1">
+                        <Image Source="icon.ico" Width="34" Height="34" />
+                    </Border>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="NovaZip 安装程序" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock x:Name="VersionText" Text="版本 1.5.0" FontSize="11"
+                                   Foreground="{StaticResource DimTextBrush}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </StackPanel>
+                <Button Style="{StaticResource CloseButton}" HorizontalAlignment="Right"
+                        VerticalAlignment="Top" Click="Close_Click" />
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="0,26,0,0">
+                <StackPanel x:Name="InstallPanel">
+                    <TextBlock Text="安装位置" FontSize="11.5" Foreground="{StaticResource FaintTextBrush}" />
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="PathBox" Style="{StaticResource SetupTextBox}" />
+                        <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="浏览…"
+                                Margin="10,0,0,0" Click="Browse_Click" />
+                    </Grid>
+                    <TextBlock Text="默认 D:\Program Files\NovaZip，也可以装到任意磁盘；之后的应用内更新会写回这个目录。"
+                               FontSize="10.5" Foreground="{StaticResource FaintTextBrush}"
+                               TextWrapping="Wrap" Margin="0,7,0,0" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                        <CheckBox x:Name="DesktopShortcutBox" Style="{StaticResource SetupCheckBox}"
+                                  Content="创建桌面快捷方式" IsChecked="True" />
+                        <CheckBox x:Name="StartMenuShortcutBox" Style="{StaticResource SetupCheckBox}"
+                                  Content="创建开始菜单快捷方式" IsChecked="True" Margin="28,0,0,0" />
+                    </StackPanel>
+
+                    <Border Margin="0,20,0,0" Padding="14,12" CornerRadius="10"
+                            Background="#141F3349" BorderBrush="#FF22304A" BorderThickness="1">
+                        <TextBlock x:Name="NoticeText" FontSize="11" Foreground="{StaticResource DimTextBrush}"
+                                   TextWrapping="Wrap" LineHeight="18" />
+                    </Border>
+
+                    <TextBlock Text="安装完成后可直接在应用内切换版本更新；卸载在 Windows「应用和功能」中完成，个人设置保留。"
+                               FontSize="10.5" Foreground="{StaticResource FaintTextBrush}"
+                               TextWrapping="Wrap" Margin="0,14,0,0" />
+
+                    <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,20,0,0">
+                        <TextBlock x:Name="StatusText" Text="正在安装…" FontSize="12"
+                                   Foreground="{StaticResource DimTextBrush}" />
+                        <ProgressBar x:Name="InstallProgress" Height="4" Minimum="0" Maximum="100" Value="0"
+                                     Margin="0,10,0,0" BorderThickness="0" Background="#FF122033"
+                                     Foreground="#FF38BDF8" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel x:Name="DonePanel" Visibility="Collapsed" VerticalAlignment="Center">
+                    <Border Width="58" Height="58" CornerRadius="29" Background="#2234D399"
+                            BorderBrush="#6634D399" BorderThickness="1" HorizontalAlignment="Left">
+                        <Path Data="M 8 16 L 14 22 L 26 9" Stroke="#FF34D399" StrokeThickness="2.4"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="安装完成" FontSize="22" FontWeight="SemiBold" Margin="0,16,0,0" />
+                    <TextBlock x:Name="DoneText" FontSize="12" Foreground="{StaticResource DimTextBrush}"
+                               TextWrapping="Wrap" Margin="0,8,0,0" />
+                    <CheckBox x:Name="LaunchBox" Style="{StaticResource SetupCheckBox}"
+                              Content="立即启动 NovaZip" IsChecked="True" Margin="0,22,0,0" />
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="2">
+                <Button x:Name="CancelButton" Style="{StaticResource GhostButton}" Content="取消"
+                        HorizontalAlignment="Left" Click="Close_Click" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="OpenFolderButton" Style="{StaticResource GhostButton}" Content="打开安装目录"
+                            Visibility="Collapsed" Margin="0,0,10,0" Click="OpenFolder_Click" />
+                    <Button x:Name="InstallButton" Style="{StaticResource PrimaryButton}" Content="安装"
+                            Click="Install_Click" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

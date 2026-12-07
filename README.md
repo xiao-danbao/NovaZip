@@ -18,7 +18,9 @@
 - 全局滚轮平滑滚动，悬浮叠加式细滚动条（不占用内容宽度），悬停 / 拖动时加深高亮
 - 归档内文件查看、解压与压缩流程封装（`Engine` / `ArchiveEditor`）
 - 资源管理器右键菜单集成（`ContextMenuIntegration`）
-- 内置 GitHub Releases 更新检查：下载安装包后按 SHA-256 校验，退出后覆盖重启
+- 内置 GitHub Releases 更新：可列出全部可安装版本，下拉选择后安装，支持升级与回退；下载按 SHA-256 校验，退出后覆盖重启
+- 安装器（`setup\NovaZipSetup`）：可视化选择安装位置（默认 `D:\Program Files\NovaZip`）、桌面 / 开始菜单快捷方式、标准卸载项；支持 `NovaZipSetup.exe /S /DIR="路径"` 静默安装
+- 版本同步：应用内更新只替换 exe，新版本首次启动会把 `install.json`、Windows「应用和功能」显示版本、快捷方式与更新日志同步为当前版本
 - 修订：移除“自动转发到更高版本”注册表逻辑，双击哪个 exe 就运行哪个版本，避免旧版本接管启动；右键菜单每次启动自动指向当前程序
 
 ## 环境要求
@@ -54,7 +56,9 @@ dotnet publish NovaZip.csproj -c Release -r win-x64 --self-contained true -p:Pub
 | `ExtractCoordinator.cs` | 解压协调器：分段、断点续传与暂停继续调度 |
 | `ResumeTest.cs` | 断点续传与恢复流程自检 |
 | `SmoothScroller.cs` | 全局滚轮平滑滚动 |
-| `UpdateService.cs` | GitHub Releases 更新检查与校验安装 |
+| `UpdateService.cs` | GitHub Releases 版本列表、下载与 SHA-256 校验 |
+| `InstallMetadata.cs` | 安装登记：`install.json`、卸载项、快捷方式与版本同步（`--uninstall` 卸载入口） |
+| `setup\NovaZipSetup\` | 独立安装器项目：自选安装位置、静默安装、写卸载项 |
 
 ## 许可与第三方声明
 

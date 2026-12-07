@@ -13,3 +13,6 @@ dist/
 # Rider / VS Code
 .idea/
 .vscode/
+
+# 安装器构建产物（payload.zip 由 release 脚本现场生成）
+setup/**/payload.zip

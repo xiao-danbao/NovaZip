@@ -10,13 +10,22 @@
     <RootNamespace>NovaZip</RootNamespace>
     <Product>NovaZip 现代解压</Product>
     <Description>基于 7-Zip 26.06 内核的现代化压缩/解压工具</Description>
-    <Version>1.4.9</Version>
-    <AssemblyVersion>1.4.9.0</AssemblyVersion>
-    <FileVersion>1.4.9.0</FileVersion>
+    <Version>1.5.0</Version>
+    <AssemblyVersion>1.5.0.0</AssemblyVersion>
+    <FileVersion>1.5.0.0</FileVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 安装器是独立项目，不能被主程序的默认通配包含进来 -->
+    <Compile Remove="setup\**" />
+    <Page Remove="setup\**" />
+    <Resource Remove="setup\**" />
+    <EmbeddedResource Remove="setup\**" />
+    <None Remove="setup\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" />

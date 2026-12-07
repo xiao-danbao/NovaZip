@@ -1355,6 +1355,12 @@ namespace NovaZip
             else OpenSettings();
         }
 
+        /// <summary>命令行 --settings 直达设置页。</summary>
+        internal void OpenSettingsFromCommandLine()
+        {
+            if (!_settingsOpen) OpenSettings();
+        }
+
         private void OpenSettings()
         {
             CloseQueuePanel();
@@ -1405,7 +1411,13 @@ namespace NovaZip
             OpacityValueText.Text = ((int)percent) + "%";
             AutoUpdateToggle.IsChecked = AppSettings.AutoCheckUpdates;
             if (!_updateInProgress)
+            {
                 UpdateStatusText.Text = "当前版本 " + UpdateService.CurrentVersionText;
+                UpdateHintText.Text = "安装位置：" + InstallMetadata.InstallDir +
+                                      " · 从 GitHub Releases 下载并校验 SHA-256";
+                if (AboutText != null)
+                    AboutText.Text = "NovaZip " + UpdateService.CurrentVersionText + " · 7-Zip 26.06 内核（内置）";
+            }
             _updatingSettings = false;
         }
 
@@ -1550,6 +1562,7 @@ namespace NovaZip
         // ==================== Update ====================
 
         private bool _updateInProgress;
+        private List<UpdateInfo> _availableVersions = new();
 
         /// <summary>启动后静默检查：开启自动检查且距上次检查超过 24 小时时才请求。</summary>
         private async void CheckUpdatesOnStartup()
@@ -1586,20 +1599,30 @@ namespace NovaZip
 
             try
             {
-                var info = await UpdateService.CheckAsync();
+                var releases = await UpdateService.GetReleasesAsync();
+                _availableVersions = releases;
                 AppSettings.LastUpdateCheckUtc = DateTime.UtcNow;
                 AppSettings.Save();
 
-                if (info == null)
+                UpdateVersionBox.ItemsSource = null;
+                UpdateVersionBox.ItemsSource = releases;
+                UpdateVersionBox.DisplayMemberPath = nameof(UpdateInfo.DisplayText);
+                if (releases.Count > 0)
                 {
-                    UpdateStatusText.Text = "已是最新版本 " + UpdateService.CurrentVersionText;
+                    UpdateVersionBox.SelectedIndex = 0;
+                    UpdateVersionBox.IsEnabled = true;
+                    InstallVersionButton.IsEnabled = true;
+                }
+
+                var latest = releases.FirstOrDefault(r => r.Version > UpdateService.CurrentVersion);
+                if (latest == null)
+                {
+                    UpdateStatusText.Text = $"已是最新版本 {UpdateService.CurrentVersionText}";
                     ShowToast("已是最新版本", ToastKind.Success);
                     return;
                 }
 
-                UpdateStatusText.Text = "发现新版本 " + info.Version;
-                if (ConfirmUpdate(info))
-                    await RunUpdateAsync(info);
+                UpdateStatusText.Text = $"发现新版本 {latest.Version}，可在下方选择要安装的版本";
             }
             catch (Exception ex)
             {
@@ -1615,17 +1638,44 @@ namespace NovaZip
             }
         }
 
+        /// <summary>安装下拉框里选中的版本，允许升级到任意新版本，也允许回退到旧版本。</summary>
+        private async void InstallVersion_Click(object sender, RoutedEventArgs e)
+        {
+            if (_updateInProgress) return;
+
+            if (UpdateVersionBox.SelectedItem is not UpdateInfo info)
+            {
+                ShowToast("请先检查更新并选择版本", ToastKind.Info);
+                return;
+            }
+
+            if (info.Version == UpdateService.CurrentVersion)
+            {
+                UpdateStatusText.Text = "当前已安装 " + info.Version;
+                ShowToast("当前已安装该版本", ToastKind.Info);
+                return;
+            }
+
+            if (!ConfirmUpdate(info)) return;
+            await RunUpdateAsync(info);
+        }
+
         private bool ConfirmUpdate(UpdateInfo info)
         {
             var notes = (info.Notes ?? "").Trim();
             if (notes.Length > 300) notes = notes.Substring(0, 300).TrimEnd() + "…";
 
             var size = info.Size > 0 ? $"大小：{info.Size / 1024.0 / 1024.0:0.0} MB\n" : "";
-            var text = $"发现新版本 {info.Version}（当前 {UpdateService.CurrentVersionText}）\n{size}\n" +
+            var current = UpdateService.CurrentVersionText;
+            var title = info.Version < UpdateService.CurrentVersion ? "回退版本" : "更新版本";
+            var action = info.Version < UpdateService.CurrentVersion
+                ? $"将把 NovaZip 从 {current} 回退到 {info.Version}。\n旧版本的已知问题会重新出现，功能也可能与当前版本不兼容。\n\n"
+                : $"发现新版本 {info.Version}（当前 {current}）\n";
+            var text = action + size + "\n" +
                        (notes.Length > 0 ? notes + "\n\n" : "") +
-                       "下载完成后会校验 SHA-256，随后自动重启完成更新。";
+                       "下载完成后会校验 SHA-256，随后自动重启；安装信息与本地版本号会同步更新。";
 
-            return MessageBox.Show(this, text, "NovaZip 更新",
+            return MessageBox.Show(this, text, "NovaZip " + title,
                 MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes;
         }
 
@@ -1633,6 +1683,8 @@ namespace NovaZip
         {
             _updateInProgress = true;
             CheckUpdateButton.IsEnabled = false;
+            InstallVersionButton.IsEnabled = false;
+            UpdateVersionBox.IsEnabled = false;
             UpdateProgress.Visibility = Visibility.Visible;
             UpdateProgress.Value = 0;
 
@@ -1648,7 +1700,7 @@ namespace NovaZip
                 var file = await UpdateService.DownloadAsync(info, progress);
                 UpdateProgress.Value = 100;
                 UpdateStatusText.Text = "校验通过，正在重启安装…";
-                UpdateService.ApplyAndRestart(file);
+                UpdateService.ApplyAndRestart(info, file);
                 Application.Current.Shutdown();
             }
             catch (Exception ex)
@@ -1658,6 +1710,8 @@ namespace NovaZip
                 UpdateProgress.Visibility = Visibility.Collapsed;
                 _updateInProgress = false;
                 CheckUpdateButton.IsEnabled = true;
+                InstallVersionButton.IsEnabled = UpdateVersionBox.Items.Count > 0;
+                UpdateVersionBox.IsEnabled = UpdateVersionBox.Items.Count > 0;
             }
         }
 
