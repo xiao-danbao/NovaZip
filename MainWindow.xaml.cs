@@ -215,6 +215,8 @@ namespace NovaZip
 
         private void MainWindow_SourceInitialized(object? sender, EventArgs e)
         {
+            // 先补齐 WS_CAPTION 让窗口具备系统动画资格，再挂亚克力背景
+            NativeWindowCommands.EnsureSystemAnimationEligibility(this);
             AcrylicHelper.Apply(this);
         }
 
